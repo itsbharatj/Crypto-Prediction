@@ -6,9 +6,39 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "quixstreams>=3.22.0",
+    "loguru>=0.7.3",
+    "websocket-client>=1.8.0",
+    "trades",
+    "candles",
 ]
 
 [tool.uv.workspace]
 members = [
     "services/trades",
+    "services/candles",
 ]
+
+
+[tool.uv.sources]
+trades = { workspace = true }
+candles = { workspace = true }
+
+
+[tool.ruff]
+line-length = 88
+lint.select = [
+    "C",  # mccabe rules
+    "F",  # pyflakes rules
+    "E",  # pycodestyle error rules
+    "W",  # pycodestyle warning rules
+    "B",  # flake8-bugbear rules
+    "I",  # isort rules
+]
+lint.ignore = [
+    "C901",  # max-complexity-10
+    "E501",  # line-too-long
+]
+
+[tool.ruff.format]
+indent-style = "space"
+quote-style = "single"

@@ -1,9 +1,7 @@
 import json
-from typing import List
-
-from pydantic import BaseModel
 
 from loguru import logger
+from pydantic import BaseModel
 from websocket import create_connection
 
 # from .base import TradesAPI
@@ -11,67 +9,67 @@ from websocket import create_connection
 
 
 ## So this is like a object with a specific entries
-class Trade(BaseModel): 
-    product_id: str 
-    price: float 
-    quantity: float 
+class Trade(BaseModel):
+    product_id: str
+    price: float
+    quantity: float
     timestamp: str
 
-    def to_dict(self) -> dict: 
+    def to_dict(self) -> dict:
         return self.model_dump()
 
-class KrakenWebsocketAPI: 
+class KrakenWebsocketAPI:
     def __init__(self,product_ids:list[str]):
-        
+
         self.product_ids = product_ids
         self.URL = 'wss://ws.kraken.com/v2'
 
         ## Create a websocket client: _ => underscore methods are internal
         self._ws_client = create_connection(self.URL)
 
-        ## Send initial message: 
+        ## Send initial message:
         self._subscribe(product_ids)
 
 
 
-    def get_trades(self) -> list[Trade]: 
+    def get_trades(self) -> list[Trade]:
         data: str = self._ws_client.recv()
 
-        if 'heartbeat' in data: 
+        if 'heartbeat' in data:
             logger.info('Hearbeat Received') ## What is logger? These are nice formatted logs: Timestamps, where we got it from
             return [] ## Return empty trades
-    
 
-        ## Transform raw strings into a JSON object: 
-        try: 
+
+        ## Transform raw strings into a JSON object:
+        try:
             data = json.loads(data)
-        except:
+        except Exception:
             logger.error(f'Error decoding JSON: {data}')
             return []
 
-        try: 
+        try:
             trades_data = data['data']
             logger.info(f'Trade Recorded: {trades_data}')
-        except: 
+        except KeyError:
             logger.error(f'No `data` field in the message {data}')
             return []
-        
+
         trades = [
             Trade(
                     product_id=trade['symbol'],
-                    price=trade['price'], 
-                    quantity=trade['qty'], 
+                    price=trade['price'],
+                    quantity=trade['qty'],
                     timestamp=trade['timestamp']
                 )
                 for trade in trades_data
 
         ]
-        
+
         return trades
 
 
 
-    def _subscribe(self, product_ids:list[str]): 
+    def _subscribe(self, product_ids:list[str]):
         '''
             Subscribes to the websocket for the given `product_ids`
             and waits for the initial snapshot
@@ -80,10 +78,10 @@ class KrakenWebsocketAPI:
         self._ws_client.send(
             json.dumps(
                 {
-                'method':'subscribe', 
+                'method':'subscribe',
                 'params': {
-                    'channel': 'trade', 
-                    'symbol': self.product_ids, 
+                    'channel': 'trade',
+                    'symbol': self.product_ids,
                     'snapshot': False,
                 }
             }
@@ -91,8 +89,8 @@ class KrakenWebsocketAPI:
         )
 
         ## For all the product ids, ignore teh first two messages, as they would be welcome messages.
-        for _ in product_ids: 
-            for i in range(2): 
+        for _ in product_ids:
+            for _ in range(2):
                 self._ws_client.recv()
 
         # breakpoint()

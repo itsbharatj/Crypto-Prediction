@@ -1,0 +1,12 @@
+README.md
+pyproject.toml
+src/trades/__init__.py
+src/trades/binance_api.py
+src/trades/config.py
+src/trades/kraken_api.py
+src/trades/main.py
+src/trades.egg-info/PKG-INFO
+src/trades.egg-info/SOURCES.txt
+src/trades.egg-info/dependency_links.txt
+src/trades.egg-info/requires.txt
+src/trades.egg-info/top_level.txt

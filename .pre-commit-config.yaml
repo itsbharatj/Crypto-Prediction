@@ -1,0 +1,10 @@
+repos:
+-   repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v2.3.0
+    hooks:
+    # Run the linter
+      - id: ruff
+        args: [ --fix ] ## This will automatically fix all the fixable errors.
+      
+    # Run the formatter:  (The own rule)
+      - id: ruff-format
